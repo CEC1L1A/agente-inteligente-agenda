@@ -1,19 +1,29 @@
 :- dynamic tarea/5.
-
-% ejemplo de fecha actual
-fecha_actual(2026_05_13).
-
-% 🔥 REGLA 1: tarea urgente (es hoy y pendiente)
+:- dynamic fecha_actual/1.
+ 
+% urgente si es hoy
 es_urgente(ID) :-
-    tarea(ID, _, _, Fecha, pendiente),
+    tarea(ID, _, _, Fecha, 'pendiente'),
     fecha_actual(Fecha).
-
-% 🔥 REGLA 2: examen cercano
-es_examen(ID) :-
-    tarea(ID, examen, _, _, pendiente).
-
-% 🔥 REGLA 3: muchas tareas el mismo día
+ 
+% urgente si es examen
+es_urgente(ID) :-
+    tarea(ID, 'examen', _, _, 'pendiente').
+ 
+% urgente si ya paso la fecha
+es_urgente(ID) :-
+    tarea(ID, _, _, Fecha, 'pendiente'),
+    fecha_actual(Hoy),
+    Fecha @< Hoy.
+ 
+% muchas tareas ese dia
 muchas_tareas(Fecha) :-
-    findall(ID, tarea(ID, _, _, Fecha, pendiente), Lista),
-    length(Lista, N),
+    findall(X, tarea(X, _, _, Fecha, 'pendiente'), L),
+    length(L, N),
     N >= 3.
+ 
+% urgente por saturacion
+es_urgente(ID) :-
+    tarea(ID, _, _, Fecha, 'pendiente'),
+    muchas_tareas(Fecha).
+ 
