@@ -89,6 +89,33 @@ display:none;
 color:red;
 font-weight:bold;
 }
+
+#modalImg{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.9);
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:9999;
+}
+
+#modalImg img{
+max-width:90%;
+max-height:90%;
+border-radius:10px;
+}
+
+#cerrarImg{
+position:absolute;
+top:20px;
+right:30px;
+font-size:30px;
+cursor:pointer;
+color:white;
+}
 </style>
 </head>
 
@@ -148,6 +175,10 @@ font-weight:bold;
 <div id="contenidoModal"></div>
 </div>
 
+<div id="modalImg">
+    <span id="cerrarImg" onclick="cerrarImg()">✖</span>
+    <img id="imgGrande" src="">
+</div>
 <script>
 
 let fecha=new Date();
@@ -254,7 +285,7 @@ html+=`<p>
 }
 else if(t.tipo=="foto"){
 html+=`<p>
-📷 <img src="imagenes/${t.materia}">
+📷 <img src="imagenes/${t.materia}" style="cursor:pointer;" onclick="verImagen('imagenes/${t.materia}')">
 <button onclick="completar(${t.id})">✔</button>
 <button onclick="eliminar(${t.id})">🗑️</button>
 </p>`;
@@ -387,6 +418,16 @@ form.append("anio",fecha.getFullYear());
 fetch("subir_foto.php",{method:"POST",body:form})
 .then(()=>cargarTareas());
 };
+
+function verImagen(src){
+document.getElementById("imgGrande").src = src;
+document.getElementById("modalImg").style.display = "flex";
+}
+
+function cerrarImg(){
+document.getElementById("modalImg").style.display = "none";
+document.getElementById("imgGrande").src = "";
+}
 
 /* COMPLETAR */
 function completar(id){
